@@ -31,7 +31,7 @@ jobs:
 
       - name: Gerar build Web
         # Substitua /perdazero/ pelo nome exato do seu repositório no GitHub (entre barras)
-        run: flutter build web --release --base-href "utfpr-msc-empreendedorismo-perdazero"
+        run: flutter build web --release --base-href "/${{ github.event.repository.name }}/"
 
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v5
