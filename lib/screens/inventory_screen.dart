@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-class ProductItem {
+class MobileLotItem {
   final String id;
   final String name;
   final String category;
@@ -11,8 +11,11 @@ class ProductItem {
   final Color iconColor;
   final IconData icon;
   final String expirationDate;
+  final double unitPrice;
+  final int quantity;
+  bool isSelected;
 
-  ProductItem({
+  MobileLotItem({
     required this.id,
     required this.name,
     required this.category,
@@ -23,7 +26,12 @@ class ProductItem {
     required this.iconColor,
     required this.icon,
     required this.expirationDate,
+    required this.unitPrice,
+    required this.quantity,
+    this.isSelected = false,
   });
+
+  double get totalValue => unitPrice * quantity;
 }
 
 class InventoryScreen extends StatefulWidget {
@@ -41,98 +49,131 @@ class InventoryScreen extends StatefulWidget {
 }
 
 class _InventoryScreenState extends State<InventoryScreen> {
-  late String _selectedCategory;
+  late String _selectedStatusFilter;
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
 
-  final List<String> _categories = [
+  final List<String> _statusFilters = [
     'Todos',
-    'Laticínios',
-    'Frios',
-    'Padaria',
-    'Açougue',
-    'Hortifrúti',
+    'Críticos',
+    'Atenção',
+    'Em dia',
   ];
 
-  final List<ProductItem> _mockProducts = [
-    ProductItem(
-      id: '1',
-      name: 'Queijo Mussarela Fatiado',
-      category: 'Frios',
-      badgeText: 'Vence hoje',
-      badgeBgColor: const Color(0xFFFFE2E2),
-      badgeTextColor: const Color(0xFF991B1B),
-      cardHeaderBgColor: const Color(0xFFFEF3C7),
-      iconColor: const Color(0xFFD97706),
-      icon: Icons.local_drink_rounded,
-      expirationDate: '21/11/2026',
-    ),
-    ProductItem(
-      id: '2',
-      name: 'Iogurte Natural 170g',
-      category: 'Laticínios',
-      badgeText: 'Vence amanhã',
-      badgeBgColor: const Color(0xFFFFE2E2),
-      badgeTextColor: const Color(0xFF991B1B),
-      cardHeaderBgColor: const Color(0xFFE0F2FE),
-      iconColor: const Color(0xFF0284C7),
-      icon: Icons.local_drink_rounded,
-      expirationDate: '22/11/2026',
-    ),
-    ProductItem(
-      id: '3',
-      name: 'Leite Integral 1L (Lote 402)',
-      category: 'Laticínios',
-      badgeText: 'Em 3 dias',
-      badgeBgColor: const Color(0xFFFEF3C7),
-      badgeTextColor: const Color(0xFF92400E),
-      cardHeaderBgColor: const Color(0xFFFFF7ED),
-      iconColor: const Color(0xFFEA580C),
-      icon: Icons.local_drink_rounded,
-      expirationDate: '24/11/2026',
-    ),
-    ProductItem(
-      id: '4',
-      name: 'Presunto Cozido 500g',
-      category: 'Frios',
-      badgeText: 'Em 5 dias',
-      badgeBgColor: const Color(0xFFFEF3C7),
-      badgeTextColor: const Color(0xFF92400E),
-      cardHeaderBgColor: const Color(0xFFF3E8FF),
-      iconColor: const Color(0xFF9333EA),
-      icon: Icons.restaurant_rounded,
-      expirationDate: '26/11/2026',
-    ),
-    ProductItem(
-      id: '5',
-      name: 'Pão de Forma Tradicional 400g',
-      category: 'Padaria',
-      badgeText: 'Em 7 dias',
-      badgeBgColor: const Color(0xFFECFDF5),
-      badgeTextColor: const Color(0xFF065F46),
-      cardHeaderBgColor: const Color(0xFFECFDF5),
-      iconColor: const Color(0xFF059669),
-      icon: Icons.bakery_dining_rounded,
-      expirationDate: '28/11/2026',
-    ),
-    ProductItem(
-      id: '6',
-      name: 'Peito de Frango Resfriado 1kg',
-      category: 'Açougue',
-      badgeText: 'Em 12 dias',
-      badgeBgColor: const Color(0xFFECFDF5),
-      badgeTextColor: const Color(0xFF065F46),
-      cardHeaderBgColor: const Color(0xFFF1F5F9),
-      iconColor: const Color(0xFF475569),
-      icon: Icons.set_meal_rounded,
-      expirationDate: '03/12/2026',
-    ),
-  ];
+  late List<MobileLotItem> _mockProducts;
 
   @override
   void initState() {
     super.initState();
-    _selectedCategory = widget.initialFilter;
+    _selectedStatusFilter = widget.initialFilter;
+
+    _mockProducts = [
+      MobileLotItem(
+        id: '1',
+        name: 'Queijo Mussarela Fatiado',
+        category: 'Frios',
+        badgeText: 'Crítico',
+        badgeBgColor: const Color(0xFFFFE2E2),
+        badgeTextColor: const Color(0xFF991B1B),
+        cardHeaderBgColor: const Color(0xFFFEF3C7),
+        iconColor: const Color(0xFFD97706),
+        icon: Icons.local_drink_rounded,
+        expirationDate: '21/11/2026',
+        unitPrice: 9.00,
+        quantity: 6,
+        isSelected: false,
+      ),
+      MobileLotItem(
+        id: '2',
+        name: 'Presunto Cozido',
+        category: 'Frios',
+        badgeText: 'Crítico',
+        badgeBgColor: const Color(0xFFFFE2E2),
+        badgeTextColor: const Color(0xFF991B1B),
+        cardHeaderBgColor: const Color(0xFFFEF3C7),
+        iconColor: const Color(0xFFD97706),
+        icon: Icons.restaurant_rounded,
+        expirationDate: '21/11/2026',
+        unitPrice: 6.00,
+        quantity: 8,
+        isSelected: true, // Selected in image
+      ),
+      MobileLotItem(
+        id: '3',
+        name: 'Iogurte Natural 170g',
+        category: 'Laticínios',
+        badgeText: 'Crítico',
+        badgeBgColor: const Color(0xFFFFE2E2),
+        badgeTextColor: const Color(0xFF991B1B),
+        cardHeaderBgColor: const Color(0xFFE0F2FE),
+        iconColor: const Color(0xFF0284C7),
+        icon: Icons.local_drink_rounded,
+        expirationDate: '22/11/2026',
+        unitPrice: 4.00,
+        quantity: 24,
+        isSelected: true, // Selected in image
+      ),
+      MobileLotItem(
+        id: '4',
+        name: 'Pão de Forma Integral',
+        category: 'Padaria',
+        badgeText: 'Atenção',
+        badgeBgColor: const Color(0xFFFEF3C7),
+        badgeTextColor: const Color(0xFF92400E),
+        cardHeaderBgColor: const Color(0xFFFFF7ED),
+        iconColor: const Color(0xFFEA580C),
+        icon: Icons.bakery_dining_rounded,
+        expirationDate: '24/11/2026',
+        unitPrice: 7.00,
+        quantity: 10,
+        isSelected: false,
+      ),
+      MobileLotItem(
+        id: '5',
+        name: 'Ração Úmida Sachê 85g',
+        category: 'Pet',
+        badgeText: 'Atenção',
+        badgeBgColor: const Color(0xFFFEF3C7),
+        badgeTextColor: const Color(0xFF92400E),
+        cardHeaderBgColor: const Color(0xFFF3E8FF),
+        iconColor: const Color(0xFF9333EA),
+        icon: Icons.pets_rounded,
+        expirationDate: '26/11/2026',
+        unitPrice: 3.00,
+        quantity: 30,
+        isSelected: false,
+      ),
+      MobileLotItem(
+        id: '6',
+        name: 'Requeijão Cremoso 200g',
+        category: 'Laticínios',
+        badgeText: 'Em dia',
+        badgeBgColor: const Color(0xFFDCFCE7),
+        badgeTextColor: const Color(0xFF166534),
+        cardHeaderBgColor: const Color(0xFFDCFCE7),
+        iconColor: const Color(0xFF166534),
+        icon: Icons.set_meal_rounded,
+        expirationDate: '03/12/2026',
+        unitPrice: 7.00,
+        quantity: 15,
+        isSelected: false,
+      ),
+      MobileLotItem(
+        id: '7',
+        name: 'Petisco Dental Cães',
+        category: 'Pet',
+        badgeText: 'Em dia',
+        badgeBgColor: const Color(0xFFDCFCE7),
+        badgeTextColor: const Color(0xFF166534),
+        cardHeaderBgColor: const Color(0xFFF1F5F9),
+        iconColor: const Color(0xFF475569),
+        icon: Icons.pets_rounded,
+        expirationDate: '05/01/2027',
+        unitPrice: 10.00,
+        quantity: 20,
+        isSelected: false,
+      ),
+    ];
   }
 
   @override
@@ -141,18 +182,65 @@ class _InventoryScreenState extends State<InventoryScreen> {
     super.dispose();
   }
 
-  List<ProductItem> get _filteredProducts {
+  List<MobileLotItem> get _filteredProducts {
     return _mockProducts.where((product) {
-      final matchesCategory = _selectedCategory == 'Todos' || product.category == _selectedCategory;
+      final matchesStatus = _selectedStatusFilter == 'Todos' || product.badgeText == _selectedStatusFilter;
       final matchesQuery = _searchQuery.isEmpty ||
           product.name.toLowerCase().contains(_searchQuery.toLowerCase()) ||
           product.category.toLowerCase().contains(_searchQuery.toLowerCase());
-      return matchesCategory && matchesQuery;
+      return matchesStatus && matchesQuery;
     }).toList();
+  }
+
+  List<MobileLotItem> get _selectedLots => _mockProducts.where((p) => p.isSelected).toList();
+
+  double get _selectedTotalValue => _selectedLots.fold(0, (sum, p) => sum + p.totalValue);
+
+  void _markSelectedAsSold() {
+    final count = _selectedLots.length;
+    if (count == 0) return;
+
+    setState(() {
+      for (var lot in _selectedLots) {
+        lot.isSelected = false;
+      }
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('$count lote(s) marcado(s) como vendido(s)!'),
+        backgroundColor: const Color(0xFF00B779),
+      ),
+    );
+  }
+
+  void _createPromotionForSelected() {
+    final count = _selectedLots.length;
+    if (count == 0) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Promoção aplicada para $count lote(s)!'),
+        backgroundColor: const Color(0xFFF59E0B),
+      ),
+    );
+  }
+
+  void _discardSelected() {
+    final count = _selectedLots.length;
+    if (count == 0) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('$count lote(s) descartado(s)!'),
+        backgroundColor: Colors.red,
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    const primaryGreen = Color(0xFF00B779);
     const darkTextColor = Color(0xFF1E293B);
 
     return Scaffold(
@@ -185,7 +273,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                   ),
                   const SizedBox(width: 16),
                   const Text(
-                    'Produto Cadastrado',
+                    'Estoque e Validades',
                     style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
@@ -219,8 +307,8 @@ class _InventoryScreenState extends State<InventoryScreen> {
                     });
                   },
                   decoration: const InputDecoration(
-                    hintText: 'Buscar produto',
-                    hintStyle: TextStyle(color: Color(0xFF94A3B8), fontSize: 15),
+                    hintText: 'Buscar produto, categoria ou código...',
+                    hintStyle: TextStyle(color: Color(0xFF94A3B8), fontSize: 14),
                     prefixIcon: Icon(Icons.search_rounded, color: Color(0xFF94A3B8), size: 22),
                     border: InputBorder.none,
                     contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
@@ -231,23 +319,23 @@ class _InventoryScreenState extends State<InventoryScreen> {
 
             const SizedBox(height: 16),
 
-            // Horizontal Category Pills Filter
+            // Horizontal Status Pills Filter
             SizedBox(
               height: 40,
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                itemCount: _categories.length,
+                itemCount: _statusFilters.length,
                 itemBuilder: (context, index) {
-                  final cat = _categories[index];
-                  final isSelected = _selectedCategory == cat;
+                  final status = _statusFilters[index];
+                  final isSelected = _selectedStatusFilter == status;
 
                   return Padding(
                     padding: const EdgeInsets.only(right: 10.0),
                     child: InkWell(
                       onTap: () {
                         setState(() {
-                          _selectedCategory = cat;
+                          _selectedStatusFilter = status;
                         });
                       },
                       borderRadius: BorderRadius.circular(20),
@@ -266,7 +354,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                                 ],
                         ),
                         child: Text(
-                          cat,
+                          status,
                           style: TextStyle(
                             color: isSelected ? Colors.white : const Color(0xFF475569),
                             fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
@@ -282,7 +370,90 @@ class _InventoryScreenState extends State<InventoryScreen> {
 
             const SizedBox(height: 16),
 
-            // Product Cards List
+            // Dark Action Banner when Items are Selected
+            if (_selectedLots.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 4.0),
+                child: Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF0F172A),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Column(
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            '${_selectedLots.length} lote(s) selecionado(s)',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          Text(
+                            'R\$ ${_selectedTotalValue.toStringAsFixed(2).replaceAll('.', ',')}',
+                            style: const TextStyle(
+                              color: primaryGreen,
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: ElevatedButton(
+                              onPressed: _createPromotionForSelected,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFFF59E0B),
+                                foregroundColor: Colors.black,
+                                padding: const EdgeInsets.symmetric(vertical: 10),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              ),
+                              child: const Text('Promoção', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: ElevatedButton(
+                              onPressed: _markSelectedAsSold,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: primaryGreen,
+                                foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(vertical: 10),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              ),
+                              child: const Text('Vendido', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: ElevatedButton(
+                              onPressed: _discardSelected,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFFEF4444),
+                                foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(vertical: 10),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              ),
+                              child: const Text('Descartar', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+            const SizedBox(height: 8),
+
+            // Product Cards List with Checkboxes for Batch Selection
             Expanded(
               child: _filteredProducts.isEmpty
                   ? Center(
@@ -292,7 +463,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                           Icon(Icons.inbox_outlined, size: 48, color: Color(0xFF94A3B8)),
                           SizedBox(height: 12),
                           Text(
-                            'Nenhum produto encontrado',
+                            'Nenhum lote encontrado',
                             style: TextStyle(color: Color(0xFF64748B), fontSize: 16),
                           ),
                         ],
@@ -313,63 +484,79 @@ class _InventoryScreenState extends State<InventoryScreen> {
     );
   }
 
-  Widget _buildProductCard(ProductItem product) {
+  Widget _buildProductCard(MobileLotItem product) {
+    const primaryGreen = Color(0xFF00B779);
     const darkTextColor = Color(0xFF1E293B);
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 20),
+      margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        color: product.isSelected ? const Color(0xFFF0FDF4) : Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: product.isSelected ? primaryGreen : Colors.transparent,
+          width: 2,
+        ),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 14,
-            offset: const Offset(0, 4),
+            blurRadius: 10,
+            offset: const Offset(0, 2),
           ),
         ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Top Header Box (Image Container + Badge)
-          Container(
-            height: 140,
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: product.cardHeaderBgColor,
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(24),
-              ),
-            ),
-            child: Stack(
+          // Top Header Row (Checkbox + Title + Status Badge)
+          Padding(
+            padding: const EdgeInsets.all(12.0),
+            child: Row(
               children: [
-                // Center Icon
-                Center(
-                  child: Icon(
-                    product.icon,
-                    size: 64,
-                    color: product.iconColor,
+                Checkbox(
+                  value: product.isSelected,
+                  activeColor: primaryGreen,
+                  onChanged: (val) {
+                    setState(() {
+                      product.isSelected = val == true;
+                    });
+                  },
+                ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        product.name,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: darkTextColor,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '${product.category} · ${product.quantity} un. em estoque',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFF64748B),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-
-                // Expiration Badge (Top Right)
-                Positioned(
-                  top: 14,
-                  right: 14,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: product.badgeBgColor,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      product.badgeText,
-                      style: TextStyle(
-                        color: product.badgeTextColor,
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                      ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: product.badgeBgColor,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Text(
+                    product.badgeText,
+                    style: TextStyle(
+                      color: product.badgeTextColor,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
                 ),
@@ -377,53 +564,35 @@ class _InventoryScreenState extends State<InventoryScreen> {
             ),
           ),
 
-          // Bottom Content Details
+          const Divider(height: 1, color: Color(0xFFF1F5F9)),
+
+          // Bottom Info Row (Validity + Value)
           Padding(
-            padding: const EdgeInsets.all(18.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  product.name,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: darkTextColor,
-                  ),
-                ),
-
-                const SizedBox(height: 12),
-
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    // Category Chip
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFF1F5F9),
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Text(
-                        product.category,
-                        style: const TextStyle(
-                          color: Color(0xFF475569),
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-
-                    // Expiration Date Text
+                    const Icon(Icons.event_outlined, size: 16, color: Color(0xFF64748B)),
+                    const SizedBox(width: 6),
                     Text(
                       'Validade: ${product.expirationDate}',
                       style: const TextStyle(
-                        fontSize: 14,
+                        fontSize: 13,
                         fontWeight: FontWeight.bold,
                         color: darkTextColor,
                       ),
                     ),
                   ],
+                ),
+                Text(
+                  'R\$ ${product.totalValue.toStringAsFixed(2).replaceAll('.', ',')}',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: darkTextColor,
+                  ),
                 ),
               ],
             ),

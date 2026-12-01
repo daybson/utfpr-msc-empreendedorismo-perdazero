@@ -3,13 +3,10 @@ import 'widgets/responsive_layout.dart';
 import 'screens/welcome_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/dashboard_screen.dart';
-import 'screens/web_dashboard_screen.dart';
-import 'screens/web_inventory_screen.dart';
-import 'screens/reports_web_screen.dart';
+import 'screens/inventory_screen.dart';
+import 'screens/alerts_screen.dart';
 import 'screens/reports_screen.dart';
 import 'screens/team_management_screen.dart';
-import 'screens/alerts_screen.dart';
-import 'screens/inventory_screen.dart';
 import 'screens/register_flow_wrapper.dart';
 
 void main() {
@@ -129,48 +126,32 @@ class _MainShellState extends State<MainShell> {
 
   @override
   Widget build(BuildContext context) {
-    final isDesktopOrWeb = MediaQuery.of(context).size.width >= 800;
-
-    final List<Widget> webScreens = [
-      WebDashboardScreen(
-        onNavigateToRegister: () => _navigateToTab(4),
-        onNavigateToInventory: () => _navigateToTab(1),
-      ),
-      WebInventoryScreen(
-        onNewLot: () => _navigateToTab(4),
-      ),
-      const ReportsWebScreen(),
-      const TeamManagementScreen(),
-      RegisterFlowWrapper(
-        onFinishFlow: () => _navigateToTab(0),
-      ),
-    ];
-
-    final List<Widget> mobileScreens = [
+    // Single unified list of responsive screens for both Web and Mobile!
+    final List<Widget> unifiedScreens = [
       DashboardScreen(
         onNavigateToRegister: () => _navigateToTab(5),
-        onNavigateToInventory: () => _navigateToTab(2),
-        onNavigateToAlerts: () => _navigateToTab(1),
+        onNavigateToInventory: () => _navigateToTab(1),
+        onNavigateToAlerts: () => _navigateToTab(2),
         onNavigateToReports: () => _navigateToTab(3),
         onNavigateToTeam: () => _navigateToTab(4),
-      ),
-      AlertsScreen(
-        onBack: () => _navigateToTab(0),
       ),
       InventoryScreen(
         initialFilter: 'Todos',
         onBack: () => _navigateToTab(0),
       ),
+      AlertsScreen(
+        onBack: () => _navigateToTab(0),
+      ),
       ReportsScreen(
         onBack: () => _navigateToTab(0),
       ),
-      const TeamManagementScreen(),
+      TeamManagementScreen(
+        onBack: () => _navigateToTab(0),
+      ),
       RegisterFlowWrapper(
         onFinishFlow: () => _navigateToTab(0),
       ),
     ];
-
-    final currentScreens = isDesktopOrWeb ? webScreens : mobileScreens;
 
     return ResponsiveLayout(
       selectedIndex: _currentIndex,
@@ -181,13 +162,13 @@ class _MainShellState extends State<MainShell> {
       },
       onQuickAdd: () {
         setState(() {
-          _currentIndex = isDesktopOrWeb ? 4 : 5;
+          _currentIndex = 5; // Cadastrar Lote Flow
         });
       },
       onLogout: widget.onLogout,
       body: AnimatedSwitcher(
         duration: const Duration(milliseconds: 200),
-        child: currentScreens[_currentIndex < currentScreens.length ? _currentIndex : 0],
+        child: unifiedScreens[_currentIndex < unifiedScreens.length ? _currentIndex : 0],
       ),
     );
   }

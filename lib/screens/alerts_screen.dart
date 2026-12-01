@@ -35,7 +35,6 @@ class AlertsScreen extends StatefulWidget {
 }
 
 class _AlertsScreenState extends State<AlertsScreen> {
-  // Filter state: null = Todos, 'hoje', 'amanha', '7dias'
   String? _selectedFilter;
 
   final List<AlertProductItem> _alertProducts = [
@@ -125,7 +124,7 @@ class _AlertsScreenState extends State<AlertsScreen> {
   void _toggleFilter(String filterKey) {
     setState(() {
       if (_selectedFilter == filterKey) {
-        _selectedFilter = null; // Limpa o filtro se clicar no mesmo card
+        _selectedFilter = null;
       } else {
         _selectedFilter = filterKey;
       }
@@ -138,47 +137,21 @@ class _AlertsScreenState extends State<AlertsScreen> {
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        title: const Text('Produtos Vencendo', style: TextStyle(fontWeight: FontWeight.bold, color: darkTextColor)),
+        leading: widget.onBack != null
+            ? IconButton(
+                icon: const Icon(Icons.chevron_left_rounded, color: darkTextColor, size: 28),
+                onPressed: widget.onBack,
+              )
+            : null,
+      ),
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Top App Bar Header
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
-              child: Row(
-                children: [
-                  InkWell(
-                    onTap: widget.onBack ?? () {},
-                    borderRadius: BorderRadius.circular(16),
-                    child: Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFF1F5F9),
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: const Icon(
-                        Icons.chevron_left_rounded,
-                        color: darkTextColor,
-                        size: 28,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  const Expanded(
-                    child: Text(
-                      'Produtos perto do vencimento',
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: darkTextColor,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            const SizedBox(height: 16),
 
             // 3 Summary Metric Cards Row (Interactive Filters)
             Padding(
@@ -376,7 +349,6 @@ class _AlertsScreenState extends State<AlertsScreen> {
       ),
       child: Row(
         children: [
-          // Left Date Pill Container
           Container(
             width: 76,
             height: 44,
@@ -395,10 +367,7 @@ class _AlertsScreenState extends State<AlertsScreen> {
               ),
             ),
           ),
-
           const SizedBox(width: 16),
-
-          // Title & Subtitle Details
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

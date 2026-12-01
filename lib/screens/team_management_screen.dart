@@ -21,7 +21,12 @@ class TeamMember {
 }
 
 class TeamManagementScreen extends StatefulWidget {
-  const TeamManagementScreen({super.key});
+  final VoidCallback? onBack;
+
+  const TeamManagementScreen({
+    super.key,
+    this.onBack,
+  });
 
   @override
   State<TeamManagementScreen> createState() => _TeamManagementScreenState();
@@ -150,12 +155,22 @@ class _TeamManagementScreenState extends State<TeamManagementScreen> {
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        title: const Text('Equipe', style: TextStyle(fontWeight: FontWeight.bold, color: darkTextColor)),
+        leading: widget.onBack != null
+            ? IconButton(
+                icon: const Icon(Icons.chevron_left_rounded, color: darkTextColor, size: 28),
+                onPressed: widget.onBack,
+              )
+            : null,
+      ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 24.0),
+        padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 20.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Responsive Top Header Row / Column
+            // Top Header & Button
             LayoutBuilder(
               builder: (context, constraints) {
                 final isMobile = constraints.maxWidth < 600;
@@ -165,22 +180,13 @@ class _TeamManagementScreenState extends State<TeamManagementScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text(
-                        'Equipe',
-                        style: TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.bold,
-                          color: darkTextColor,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      const Text(
                         '4 pessoas com acesso ao app da loja',
                         style: TextStyle(
                           fontSize: 14,
                           color: Color(0xFF64748B),
                         ),
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 12),
                       SizedBox(
                         width: double.infinity,
                         height: 48,
@@ -208,26 +214,12 @@ class _TeamManagementScreenState extends State<TeamManagementScreen> {
                 return Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: const [
-                        Text(
-                          'Equipe',
-                          style: TextStyle(
-                            fontSize: 32,
-                            fontWeight: FontWeight.bold,
-                            color: darkTextColor,
-                          ),
-                        ),
-                        SizedBox(height: 4),
-                        Text(
-                          '4 pessoas com acesso ao app da loja',
-                          style: TextStyle(
-                            fontSize: 15,
-                            color: Color(0xFF64748B),
-                          ),
-                        ),
-                      ],
+                    const Text(
+                      '4 pessoas com acesso ao app da loja',
+                      style: TextStyle(
+                        fontSize: 15,
+                        color: Color(0xFF64748B),
+                      ),
                     ),
                     ElevatedButton.icon(
                       onPressed: _showInviteDialog,
@@ -251,9 +243,9 @@ class _TeamManagementScreenState extends State<TeamManagementScreen> {
               },
             ),
 
-            const SizedBox(height: 24),
+            const SizedBox(height: 20),
 
-            // Top 4 Metric KPI Cards Grid (Responsive AspectRatio & CrossAxisCount)
+            // Top 4 Metric KPI Cards Grid
             LayoutBuilder(
               builder: (context, constraints) {
                 final isWide = constraints.maxWidth > 900;
@@ -263,7 +255,7 @@ class _TeamManagementScreenState extends State<TeamManagementScreen> {
                   physics: const NeverScrollableScrollPhysics(),
                   crossAxisSpacing: 12,
                   mainAxisSpacing: 12,
-                  childAspectRatio: isWide ? 1.8 : 1.25, // 1.25 provides plenty of height on mobile!
+                  childAspectRatio: isWide ? 1.8 : 1.25,
                   children: [
                     _buildKpiCard(
                       label: 'Membros ativos',
@@ -294,7 +286,7 @@ class _TeamManagementScreenState extends State<TeamManagementScreen> {
               },
             ),
 
-            const SizedBox(height: 28),
+            const SizedBox(height: 24),
 
             // Main Content Area (Table + Recent Activity Side Widget)
             LayoutBuilder(
@@ -311,7 +303,7 @@ class _TeamManagementScreenState extends State<TeamManagementScreen> {
                         child: _buildMembersTable(),
                       ),
 
-                      const SizedBox(width: 24),
+                      const SizedBox(width: 20),
 
                       // Side Widget Right (Flex 3)
                       Expanded(
@@ -325,7 +317,7 @@ class _TeamManagementScreenState extends State<TeamManagementScreen> {
                 return Column(
                   children: [
                     _buildMembersTable(),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 20),
                     _buildRecentActivityCard(),
                   ],
                 );
@@ -402,24 +394,24 @@ class _TeamManagementScreenState extends State<TeamManagementScreen> {
       width: double.infinity,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
+            blurRadius: 10,
+            offset: const Offset(0, 2),
           ),
         ],
       ),
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: DataTable(
           headingRowColor: WidgetStateProperty.all(Colors.white),
-          dataRowMinHeight: 60,
-          dataRowMaxHeight: 60,
+          dataRowMinHeight: 56,
+          dataRowMaxHeight: 56,
           horizontalMargin: 0,
-          columnSpacing: 24,
+          columnSpacing: 20,
           columns: const [
             DataColumn(
               label: Text('Pessoa', style: TextStyle(color: Color(0xFF94A3B8), fontWeight: FontWeight.bold)),
@@ -444,14 +436,14 @@ class _TeamManagementScreenState extends State<TeamManagementScreen> {
                   Row(
                     children: [
                       CircleAvatar(
-                        radius: 18,
+                        radius: 16,
                         backgroundColor: member.avatarBgColor,
                         child: Text(
                           member.avatarLetter,
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: 10),
                       Text(
                         member.name,
                         style: const TextStyle(fontWeight: FontWeight.bold, color: darkTextColor, fontSize: 14),
@@ -479,17 +471,17 @@ class _TeamManagementScreenState extends State<TeamManagementScreen> {
                 ),
                 DataCell(
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
                       color: const Color(0xFFF1F5F9),
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
                       member.permission,
                       style: const TextStyle(
                         color: darkTextColor,
                         fontWeight: FontWeight.bold,
-                        fontSize: 12,
+                        fontSize: 11,
                       ),
                     ),
                   ),
@@ -510,7 +502,7 @@ class _TeamManagementScreenState extends State<TeamManagementScreen> {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.03),
@@ -525,30 +517,30 @@ class _TeamManagementScreenState extends State<TeamManagementScreen> {
           const Text(
             'Atividade recente',
             style: TextStyle(
-              fontSize: 18,
+              fontSize: 16,
               fontWeight: FontWeight.bold,
               color: darkTextColor,
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
           const Text(
             'João registrou 24 iogurtes há 10 min',
-            style: TextStyle(fontSize: 14, color: Color(0xFF475569)),
+            style: TextStyle(fontSize: 13, color: Color(0xFF475569)),
           ),
-          const Divider(height: 24, color: Color(0xFFF1F5F9)),
+          const Divider(height: 20, color: Color(0xFFF1F5F9)),
           const Text(
             'Maria marcou 6 queijos como vendidos há 32 min',
-            style: TextStyle(fontSize: 14, color: Color(0xFF475569)),
+            style: TextStyle(fontSize: 13, color: Color(0xFF475569)),
           ),
-          const Divider(height: 24, color: Color(0xFFF1F5F9)),
+          const Divider(height: 20, color: Color(0xFFF1F5F9)),
           const Text(
             'João descartou 2 pães de forma há 1 h',
-            style: TextStyle(fontSize: 14, color: Color(0xFF475569)),
+            style: TextStyle(fontSize: 13, color: Color(0xFF475569)),
           ),
-          const Divider(height: 24, color: Color(0xFFF1F5F9)),
+          const Divider(height: 20, color: Color(0xFFF1F5F9)),
           const Text(
             'Ana consultou a lista de vencimentos ontem',
-            style: TextStyle(fontSize: 14, color: Color(0xFF475569)),
+            style: TextStyle(fontSize: 13, color: Color(0xFF475569)),
           ),
         ],
       ),

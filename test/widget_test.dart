@@ -25,8 +25,7 @@ void main() {
     await tester.tap(find.widgetWithText(ElevatedButton, 'Entrar'));
     await tester.pumpAndSettle();
 
-    // Expect Visão Geral on Web/Desktop Dashboard
+    // Expect Visão Geral on Dashboard
     expect(find.text('Visão Geral'), findsWidgets);
-    expect(find.text('Lotes por validade'), findsOneWidget);
   });
 }
