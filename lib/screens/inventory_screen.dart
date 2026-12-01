@@ -1,38 +1,6 @@
 import 'package:flutter/material.dart';
-
-class MobileLotItem {
-  final String id;
-  final String name;
-  final String category;
-  final String badgeText;
-  final Color badgeBgColor;
-  final Color badgeTextColor;
-  final Color cardHeaderBgColor;
-  final Color iconColor;
-  final IconData icon;
-  final String expirationDate;
-  final double unitPrice;
-  final int quantity;
-  bool isSelected;
-
-  MobileLotItem({
-    required this.id,
-    required this.name,
-    required this.category,
-    required this.badgeText,
-    required this.badgeBgColor,
-    required this.badgeTextColor,
-    required this.cardHeaderBgColor,
-    required this.iconColor,
-    required this.icon,
-    required this.expirationDate,
-    required this.unitPrice,
-    required this.quantity,
-    this.isSelected = false,
-  });
-
-  double get totalValue => unitPrice * quantity;
-}
+import '../models/product_lot.dart';
+import '../services/product_repository.dart';
 
 class InventoryScreen extends StatefulWidget {
   final String initialFilter;
@@ -52,6 +20,8 @@ class _InventoryScreenState extends State<InventoryScreen> {
   late String _selectedStatusFilter;
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
+  bool _isLoading = true;
+  List<ProductLot> _lots = [];
 
   final List<String> _statusFilters = [
     'Todos',
@@ -60,120 +30,20 @@ class _InventoryScreenState extends State<InventoryScreen> {
     'Em dia',
   ];
 
-  late List<MobileLotItem> _mockProducts;
-
   @override
   void initState() {
     super.initState();
     _selectedStatusFilter = widget.initialFilter;
+    _fetchLotsFromJson();
+  }
 
-    _mockProducts = [
-      MobileLotItem(
-        id: '1',
-        name: 'Queijo Mussarela Fatiado',
-        category: 'Frios',
-        badgeText: 'Crítico',
-        badgeBgColor: const Color(0xFFFFE2E2),
-        badgeTextColor: const Color(0xFF991B1B),
-        cardHeaderBgColor: const Color(0xFFFEF3C7),
-        iconColor: const Color(0xFFD97706),
-        icon: Icons.local_drink_rounded,
-        expirationDate: '21/11/2026',
-        unitPrice: 9.00,
-        quantity: 6,
-        isSelected: false,
-      ),
-      MobileLotItem(
-        id: '2',
-        name: 'Presunto Cozido',
-        category: 'Frios',
-        badgeText: 'Crítico',
-        badgeBgColor: const Color(0xFFFFE2E2),
-        badgeTextColor: const Color(0xFF991B1B),
-        cardHeaderBgColor: const Color(0xFFFEF3C7),
-        iconColor: const Color(0xFFD97706),
-        icon: Icons.restaurant_rounded,
-        expirationDate: '21/11/2026',
-        unitPrice: 6.00,
-        quantity: 8,
-        isSelected: true, // Selected in image
-      ),
-      MobileLotItem(
-        id: '3',
-        name: 'Iogurte Natural 170g',
-        category: 'Laticínios',
-        badgeText: 'Crítico',
-        badgeBgColor: const Color(0xFFFFE2E2),
-        badgeTextColor: const Color(0xFF991B1B),
-        cardHeaderBgColor: const Color(0xFFE0F2FE),
-        iconColor: const Color(0xFF0284C7),
-        icon: Icons.local_drink_rounded,
-        expirationDate: '22/11/2026',
-        unitPrice: 4.00,
-        quantity: 24,
-        isSelected: true, // Selected in image
-      ),
-      MobileLotItem(
-        id: '4',
-        name: 'Pão de Forma Integral',
-        category: 'Padaria',
-        badgeText: 'Atenção',
-        badgeBgColor: const Color(0xFFFEF3C7),
-        badgeTextColor: const Color(0xFF92400E),
-        cardHeaderBgColor: const Color(0xFFFFF7ED),
-        iconColor: const Color(0xFFEA580C),
-        icon: Icons.bakery_dining_rounded,
-        expirationDate: '24/11/2026',
-        unitPrice: 7.00,
-        quantity: 10,
-        isSelected: false,
-      ),
-      MobileLotItem(
-        id: '5',
-        name: 'Ração Úmida Sachê 85g',
-        category: 'Pet',
-        badgeText: 'Atenção',
-        badgeBgColor: const Color(0xFFFEF3C7),
-        badgeTextColor: const Color(0xFF92400E),
-        cardHeaderBgColor: const Color(0xFFF3E8FF),
-        iconColor: const Color(0xFF9333EA),
-        icon: Icons.pets_rounded,
-        expirationDate: '26/11/2026',
-        unitPrice: 3.00,
-        quantity: 30,
-        isSelected: false,
-      ),
-      MobileLotItem(
-        id: '6',
-        name: 'Requeijão Cremoso 200g',
-        category: 'Laticínios',
-        badgeText: 'Em dia',
-        badgeBgColor: const Color(0xFFDCFCE7),
-        badgeTextColor: const Color(0xFF166534),
-        cardHeaderBgColor: const Color(0xFFDCFCE7),
-        iconColor: const Color(0xFF166534),
-        icon: Icons.set_meal_rounded,
-        expirationDate: '03/12/2026',
-        unitPrice: 7.00,
-        quantity: 15,
-        isSelected: false,
-      ),
-      MobileLotItem(
-        id: '7',
-        name: 'Petisco Dental Cães',
-        category: 'Pet',
-        badgeText: 'Em dia',
-        badgeBgColor: const Color(0xFFDCFCE7),
-        badgeTextColor: const Color(0xFF166534),
-        cardHeaderBgColor: const Color(0xFFF1F5F9),
-        iconColor: const Color(0xFF475569),
-        icon: Icons.pets_rounded,
-        expirationDate: '05/01/2027',
-        unitPrice: 10.00,
-        quantity: 20,
-        isSelected: false,
-      ),
-    ];
+  Future<void> _fetchLotsFromJson() async {
+    setState(() => _isLoading = true);
+    final loadedLots = await ProductRepository.instance.loadLots();
+    setState(() {
+      _lots = loadedLots;
+      _isLoading = false;
+    });
   }
 
   @override
@@ -182,9 +52,9 @@ class _InventoryScreenState extends State<InventoryScreen> {
     super.dispose();
   }
 
-  List<MobileLotItem> get _filteredProducts {
-    return _mockProducts.where((product) {
-      final matchesStatus = _selectedStatusFilter == 'Todos' || product.badgeText == _selectedStatusFilter;
+  List<ProductLot> get _filteredProducts {
+    return _lots.where((product) {
+      final matchesStatus = _selectedStatusFilter == 'Todos' || product.status == _selectedStatusFilter;
       final matchesQuery = _searchQuery.isEmpty ||
           product.name.toLowerCase().contains(_searchQuery.toLowerCase()) ||
           product.category.toLowerCase().contains(_searchQuery.toLowerCase());
@@ -192,50 +62,65 @@ class _InventoryScreenState extends State<InventoryScreen> {
     }).toList();
   }
 
-  List<MobileLotItem> get _selectedLots => _mockProducts.where((p) => p.isSelected).toList();
+  List<ProductLot> get _selectedLots => _lots.where((p) => p.isSelected).toList();
 
   double get _selectedTotalValue => _selectedLots.fold(0, (sum, p) => sum + p.totalValue);
 
-  void _markSelectedAsSold() {
-    final count = _selectedLots.length;
-    if (count == 0) return;
+  Future<void> _markSelectedAsSold() async {
+    final selectedIds = _selectedLots.map((l) => l.id).toList();
+    if (selectedIds.isEmpty) return;
 
+    final updatedLots = await ProductRepository.instance.updateLotsStatus(selectedIds, 'Vendido');
     setState(() {
-      for (var lot in _selectedLots) {
-        lot.isSelected = false;
-      }
+      _lots = updatedLots;
     });
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('$count lote(s) marcado(s) como vendido(s)!'),
-        backgroundColor: const Color(0xFF00B779),
-      ),
-    );
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('${selectedIds.length} lote(s) marcado(s) como vendido(s) e atualizado(s) no JSON!'),
+          backgroundColor: const Color(0xFF00B779),
+        ),
+      );
+    }
   }
 
-  void _createPromotionForSelected() {
-    final count = _selectedLots.length;
-    if (count == 0) return;
+  Future<void> _createPromotionForSelected() async {
+    final selectedIds = _selectedLots.map((l) => l.id).toList();
+    if (selectedIds.isEmpty) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Promoção aplicada para $count lote(s)!'),
-        backgroundColor: const Color(0xFFF59E0B),
-      ),
-    );
+    final updatedLots = await ProductRepository.instance.promoteLots(selectedIds);
+    setState(() {
+      _lots = updatedLots;
+    });
+
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Promoção salva no JSON para ${selectedIds.length} lote(s)!'),
+          backgroundColor: const Color(0xFFF59E0B),
+        ),
+      );
+    }
   }
 
-  void _discardSelected() {
-    final count = _selectedLots.length;
-    if (count == 0) return;
+  Future<void> _discardSelected() async {
+    final selectedIds = _selectedLots.map((l) => l.id).toList();
+    if (selectedIds.isEmpty) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('$count lote(s) descartado(s)!'),
-        backgroundColor: Colors.red,
-      ),
-    );
+    final updatedLots = await ProductRepository.instance.updateLotsStatus(selectedIds, 'Descartado');
+    setState(() {
+      _lots = updatedLots;
+    });
+
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('${selectedIds.length} lote(s) descartado(s) e atualizado(s) no JSON!'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
   }
 
   @override
@@ -453,30 +338,32 @@ class _InventoryScreenState extends State<InventoryScreen> {
 
             const SizedBox(height: 8),
 
-            // Product Cards List with Checkboxes for Batch Selection
+            // Product Cards List from JSON
             Expanded(
-              child: _filteredProducts.isEmpty
-                  ? Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: const [
-                          Icon(Icons.inbox_outlined, size: 48, color: Color(0xFF94A3B8)),
-                          SizedBox(height: 12),
-                          Text(
-                            'Nenhum lote encontrado',
-                            style: TextStyle(color: Color(0xFF64748B), fontSize: 16),
+              child: _isLoading
+                  ? const Center(child: CircularProgressIndicator(color: primaryGreen))
+                  : _filteredProducts.isEmpty
+                      ? Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: const [
+                              Icon(Icons.inbox_outlined, size: 48, color: Color(0xFF94A3B8)),
+                              SizedBox(height: 12),
+                              Text(
+                                'Nenhum lote encontrado no JSON',
+                                style: TextStyle(color: Color(0xFF64748B), fontSize: 16),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
-                    )
-                  : ListView.builder(
-                      padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 4.0),
-                      itemCount: _filteredProducts.length,
-                      itemBuilder: (context, index) {
-                        final product = _filteredProducts[index];
-                        return _buildProductCard(product);
-                      },
-                    ),
+                        )
+                      : ListView.builder(
+                          padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 4.0),
+                          itemCount: _filteredProducts.length,
+                          itemBuilder: (context, index) {
+                            final product = _filteredProducts[index];
+                            return _buildProductCard(product);
+                          },
+                        ),
             ),
           ],
         ),
@@ -484,7 +371,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
     );
   }
 
-  Widget _buildProductCard(MobileLotItem product) {
+  Widget _buildProductCard(ProductLot product) {
     const primaryGreen = Color(0xFF00B779);
     const darkTextColor = Color(0xFF1E293B);
 
@@ -548,13 +435,13 @@ class _InventoryScreenState extends State<InventoryScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
-                    color: product.badgeBgColor,
+                    color: product.statusBgColor,
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Text(
-                    product.badgeText,
+                    product.status,
                     style: TextStyle(
-                      color: product.badgeTextColor,
+                      color: product.statusTextColor,
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
                     ),
@@ -577,7 +464,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                     const Icon(Icons.event_outlined, size: 16, color: Color(0xFF64748B)),
                     const SizedBox(width: 6),
                     Text(
-                      'Validade: ${product.expirationDate}',
+                      'Validade: ${product.expirationDateText}',
                       style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.bold,

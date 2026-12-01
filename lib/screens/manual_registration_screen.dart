@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/product_repository.dart';
 
 class ManualRegistrationScreen extends StatefulWidget {
   final VoidCallback? onBack;
@@ -46,7 +47,6 @@ class _ManualRegistrationScreenState extends State<ManualRegistrationScreen> {
     _selectedCategory = widget.initialCategory ?? 'Laticínios';
     _quantity = widget.initialQuantity ?? 8;
 
-    // If product came from scanner, pre-enable the photo as well
     if (widget.initialProductName != null && widget.initialProductName!.isNotEmpty) {
       _hasTakenPhoto = true;
     }
@@ -91,16 +91,29 @@ class _ManualRegistrationScreenState extends State<ManualRegistrationScreen> {
     }
   }
 
-  void _saveLot() {
+  Future<void> _saveLot() async {
     if (_formKey.currentState!.validate()) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Lote cadastrado com sucesso!'),
-          backgroundColor: Color(0xFF00B779),
-        ),
+      final name = _productNameController.text.trim();
+      final dateText = _dateController.text.trim();
+
+      // Write new lot to JSON storage!
+      await ProductRepository.instance.addLot(
+        name: name,
+        category: _selectedCategory,
+        quantity: _quantity,
+        expirationDateText: dateText,
       );
-      if (widget.onBack != null) {
-        widget.onBack!();
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Lote salvo no arquivo JSON com sucesso!'),
+            backgroundColor: Color(0xFF00B779),
+          ),
+        );
+        if (widget.onBack != null) {
+          widget.onBack!();
+        }
       }
     }
   }
@@ -181,7 +194,6 @@ class _ManualRegistrationScreenState extends State<ManualRegistrationScreen> {
                                 ? Stack(
                                     fit: StackFit.expand,
                                     children: [
-                                      // Real Yogurt Image Asset
                                       Padding(
                                         padding: const EdgeInsets.all(8.0),
                                         child: Image.asset(
@@ -189,8 +201,6 @@ class _ManualRegistrationScreenState extends State<ManualRegistrationScreen> {
                                           fit: BoxFit.contain,
                                         ),
                                       ),
-
-                                      // Retake Badge Overlay (Top Right)
                                       Positioned(
                                         top: 10,
                                         right: 10,

@@ -1,26 +1,6 @@
 import 'package:flutter/material.dart';
-
-class AlertProductItem {
-  final String id;
-  final String dateText;
-  final String title;
-  final String quantityText;
-  final String statusText;
-  final Color dateBgColor;
-  final Color dateTextColor;
-  final int daysCategory; // 0 = Hoje, 1 = Amanhã, <=7 = 7 dias
-
-  AlertProductItem({
-    required this.id,
-    required this.dateText,
-    required this.title,
-    required this.quantityText,
-    required this.statusText,
-    required this.dateBgColor,
-    required this.dateTextColor,
-    required this.daysCategory,
-  });
-}
+import '../models/product_lot.dart';
+import '../services/product_repository.dart';
 
 class AlertsScreen extends StatefulWidget {
   final VoidCallback? onBack;
@@ -36,87 +16,31 @@ class AlertsScreen extends StatefulWidget {
 
 class _AlertsScreenState extends State<AlertsScreen> {
   String? _selectedFilter;
+  bool _isLoading = true;
+  List<ProductLot> _alertProducts = [];
 
-  final List<AlertProductItem> _alertProducts = [
-    AlertProductItem(
-      id: '1',
-      dateText: '21/11',
-      title: 'Queijo Mussarela Fatiado',
-      quantityText: '6 un.',
-      statusText: 'Vence hoje',
-      dateBgColor: const Color(0xFFFFE2E2),
-      dateTextColor: const Color(0xFF991B1B),
-      daysCategory: 0,
-    ),
-    AlertProductItem(
-      id: '2',
-      dateText: '21/11',
-      title: 'Presunto Cozido',
-      quantityText: '8 un.',
-      statusText: 'Vence hoje',
-      dateBgColor: const Color(0xFFFFE2E2),
-      dateTextColor: const Color(0xFF991B1B),
-      daysCategory: 0,
-    ),
-    AlertProductItem(
-      id: '3',
-      dateText: '21/11',
-      title: 'Pão de Leite 6un',
-      quantityText: '12 un.',
-      statusText: 'Vence hoje',
-      dateBgColor: const Color(0xFFFFE2E2),
-      dateTextColor: const Color(0xFF991B1B),
-      daysCategory: 0,
-    ),
-    AlertProductItem(
-      id: '4',
-      dateText: '22/11',
-      title: 'Iogurte Natural 170g',
-      quantityText: '24 un.',
-      statusText: 'Vence amanhã',
-      dateBgColor: const Color(0xFFFFE2E2),
-      dateTextColor: const Color(0xFF991B1B),
-      daysCategory: 1,
-    ),
-    AlertProductItem(
-      id: '5',
-      dateText: '24/11',
-      title: 'Pão de Forma Integral',
-      quantityText: '10 un.',
-      statusText: 'Em 3 dias',
-      dateBgColor: const Color(0xFFFEF3C7),
-      dateTextColor: const Color(0xFF92400E),
-      daysCategory: 3,
-    ),
-    AlertProductItem(
-      id: '6',
-      dateText: '26/11',
-      title: 'Ração Úmida Sachê 85g',
-      quantityText: '30 un.',
-      statusText: 'Em 5 dias',
-      dateBgColor: const Color(0xFFFEF3C7),
-      dateTextColor: const Color(0xFF92400E),
-      daysCategory: 5,
-    ),
-    AlertProductItem(
-      id: '7',
-      dateText: '28/11',
-      title: 'Leite Integral 1L',
-      quantityText: '18 un.',
-      statusText: 'Em 7 dias',
-      dateBgColor: const Color(0xFFFEF3C7),
-      dateTextColor: const Color(0xFF92400E),
-      daysCategory: 7,
-    ),
-  ];
+  @override
+  void initState() {
+    super.initState();
+    _fetchProducts();
+  }
 
-  List<AlertProductItem> get _filteredList {
+  Future<void> _fetchProducts() async {
+    setState(() => _isLoading = true);
+    final loaded = await ProductRepository.instance.loadLots();
+    setState(() {
+      _alertProducts = loaded.where((p) => p.status != 'Vendido' && p.status != 'Descartado').toList();
+      _isLoading = false;
+    });
+  }
+
+  List<ProductLot> get _filteredList {
     if (_selectedFilter == 'hoje') {
-      return _alertProducts.where((item) => item.daysCategory == 0).toList();
+      return _alertProducts.where((item) => item.status == 'Crítico').toList();
     } else if (_selectedFilter == 'amanha') {
-      return _alertProducts.where((item) => item.daysCategory == 1).toList();
+      return _alertProducts.where((item) => item.status == 'Crítico').toList();
     } else if (_selectedFilter == '7dias') {
-      return _alertProducts.where((item) => item.daysCategory <= 7).toList();
+      return _alertProducts.where((item) => item.status == 'Crítico' || item.status == 'Atenção').toList();
     }
     return _alertProducts;
   }
@@ -134,6 +58,10 @@ class _AlertsScreenState extends State<AlertsScreen> {
   @override
   Widget build(BuildContext context) {
     const darkTextColor = Color(0xFF1E293B);
+    const primaryGreen = Color(0xFF00B779);
+
+    final hojeCount = _alertProducts.where((p) => p.status == 'Crítico').length;
+    final atencaoCount = _alertProducts.where((p) => p.status == 'Atenção').length;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
@@ -161,7 +89,7 @@ class _AlertsScreenState extends State<AlertsScreen> {
                   Expanded(
                     child: _buildMetricCard(
                       filterKey: 'hoje',
-                      value: '3',
+                      value: '$hojeCount',
                       label: 'Hoje',
                       bgColor: const Color(0xFFFFE2E2),
                       textColor: const Color(0xFF991B1B),
@@ -181,7 +109,7 @@ class _AlertsScreenState extends State<AlertsScreen> {
                   Expanded(
                     child: _buildMetricCard(
                       filterKey: '7dias',
-                      value: '14',
+                      value: '${hojeCount + atencaoCount}',
                       label: '7 dias',
                       bgColor: const Color(0xFFFEF3C7),
                       textColor: const Color(0xFF92400E),
@@ -218,28 +146,30 @@ class _AlertsScreenState extends State<AlertsScreen> {
 
             // Product Alert Items List
             Expanded(
-              child: _filteredList.isEmpty
-                  ? Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: const [
-                          Icon(Icons.check_circle_outline, size: 48, color: Color(0xFF00B779)),
-                          SizedBox(height: 12),
-                          Text(
-                            'Nenhum produto nesta categoria de vencimento',
-                            style: TextStyle(color: Color(0xFF64748B), fontSize: 15),
+              child: _isLoading
+                  ? const Center(child: CircularProgressIndicator(color: primaryGreen))
+                  : _filteredList.isEmpty
+                      ? Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: const [
+                              Icon(Icons.check_circle_outline, size: 48, color: primaryGreen),
+                              SizedBox(height: 12),
+                              Text(
+                                'Nenhum produto nesta categoria de vencimento',
+                                style: TextStyle(color: Color(0xFF64748B), fontSize: 15),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
-                    )
-                  : ListView.builder(
-                      padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 4.0),
-                      itemCount: _filteredList.length,
-                      itemBuilder: (context, index) {
-                        final item = _filteredList[index];
-                        return _buildAlertTile(item);
-                      },
-                    ),
+                        )
+                      : ListView.builder(
+                          padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 4.0),
+                          itemCount: _filteredList.length,
+                          itemBuilder: (context, index) {
+                            final item = _filteredList[index];
+                            return _buildAlertTile(item);
+                          },
+                        ),
             ),
           ],
         ),
@@ -250,11 +180,11 @@ class _AlertsScreenState extends State<AlertsScreen> {
   String _getFilterLabel() {
     switch (_selectedFilter) {
       case 'hoje':
-        return 'Vencendo Hoje (3)';
+        return 'Vencendo Hoje';
       case 'amanha':
-        return 'Vencendo Amanhã (1)';
+        return 'Vencendo Amanhã';
       case '7dias':
-        return 'Próximos 7 Dias (14)';
+        return 'Próximos 7 Dias';
       default:
         return 'Todos';
     }
@@ -330,7 +260,7 @@ class _AlertsScreenState extends State<AlertsScreen> {
     );
   }
 
-  Widget _buildAlertTile(AlertProductItem item) {
+  Widget _buildAlertTile(ProductLot item) {
     const darkTextColor = Color(0xFF1E293B);
 
     return Container(
@@ -349,22 +279,22 @@ class _AlertsScreenState extends State<AlertsScreen> {
       ),
       child: Row(
         children: [
+          // Date Container with Auto Horizontal Padding to Prevent Text Wrap!
           Container(
-            width: 76,
-            height: 44,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
-              color: item.dateBgColor,
+              color: item.statusBgColor,
               borderRadius: BorderRadius.circular(16),
             ),
-            child: Center(
-              child: Text(
-                item.dateText,
-                style: TextStyle(
-                  color: item.dateTextColor,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
+            child: Text(
+              item.expirationDateText,
+              style: TextStyle(
+                color: item.statusTextColor,
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
               ),
+              softWrap: false,
+              overflow: TextOverflow.visible,
             ),
           ),
           const SizedBox(width: 16),
@@ -373,7 +303,7 @@ class _AlertsScreenState extends State<AlertsScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  item.title,
+                  item.name,
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -382,7 +312,7 @@ class _AlertsScreenState extends State<AlertsScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${item.quantityText} · ${item.statusText}',
+                  '${item.quantity} un. · Status: ${item.status}',
                   style: const TextStyle(
                     fontSize: 13,
                     color: Color(0xFF94A3B8),

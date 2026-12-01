@@ -1,0 +1,82 @@
+[
+  {
+    "id": "1",
+    "name": "Queijo Mussarela Fatiado",
+    "category": "Frios",
+    "quantity": 6,
+    "expirationDateText": "21/11/2026",
+    "unitPrice": 9.00,
+    "status": "Crítico",
+    "isPromoted": false
+  },
+  {
+    "id": "2",
+    "name": "Presunto Cozido 500g",
+    "category": "Frios",
+    "quantity": 8,
+    "expirationDateText": "21/11/2026",
+    "unitPrice": 6.00,
+    "status": "Crítico",
+    "isPromoted": false
+  },
+  {
+    "id": "3",
+    "name": "Pão de Leite 6un",
+    "category": "Padaria",
+    "quantity": 12,
+    "expirationDateText": "21/11/2026",
+    "unitPrice": 3.00,
+    "status": "Crítico",
+    "isPromoted": false
+  },
+  {
+    "id": "4",
+    "name": "Iogurte Natural 170g",
+    "category": "Laticínios",
+    "quantity": 24,
+    "expirationDateText": "22/11/2026",
+    "unitPrice": 4.00,
+    "status": "Crítico",
+    "isPromoted": false
+  },
+  {
+    "id": "5",
+    "name": "Pão de Forma Integral",
+    "category": "Padaria",
+    "quantity": 10,
+    "expirationDateText": "24/11/2026",
+    "unitPrice": 7.00,
+    "status": "Atenção",
+    "isPromoted": false
+  },
+  {
+    "id": "6",
+    "name": "Ração Úmida Sachê 85g",
+    "category": "Pet",
+    "quantity": 30,
+    "expirationDateText": "26/11/2026",
+    "unitPrice": 3.00,
+    "status": "Atenção",
+    "isPromoted": false
+  },
+  {
+    "id": "7",
+    "name": "Requeijão Cremoso 200g",
+    "category": "Laticínios",
+    "quantity": 15,
+    "expirationDateText": "03/12/2026",
+    "unitPrice": 7.00,
+    "status": "Em dia",
+    "isPromoted": false
+  },
+  {
+    "id": "8",
+    "name": "Petisco Dental Cães",
+    "category": "Pet",
+    "quantity": 20,
+    "expirationDateText": "05/01/2027",
+    "unitPrice": 10.00,
+    "status": "Em dia",
+    "isPromoted": false
+  }
+]
